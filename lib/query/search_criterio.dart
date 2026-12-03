@@ -2,7 +2,15 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:equatable/equatable.dart';
 import 'query_filter.dart';
 
-enum CompareEnum { isEqualTo, isNotEqualTo, arrayContains, isGreaterThanOrEqualTo, isLessThanOrEqualTo, isLessThan, isGreaterThan }
+enum CompareEnum {
+  isEqualTo,
+  isNotEqualTo,
+  arrayContains,
+  isGreaterThanOrEqualTo,
+  isLessThanOrEqualTo,
+  isLessThan,
+  isGreaterThan,
+}
 
 enum LogicalOperator { or, and }
 
@@ -15,15 +23,41 @@ class SearchCriterio extends Equatable {
 
   SearchCriterio({this.limit = 20});
 
-  Query getQuery(String collectionName) {
-    QueryFilter filter = QueryFilter(collectionName);
+  Query getQuery({
+    String? collectionName,
+    CollectionReference? collectionReference,
+  }) {
+    if (collectionName == null && collectionReference == null) {
+      throw ArgumentError(
+        'Either collectionName or collectionReference must be provided.',
+      );
+    }
+
+    QueryFilter filter = QueryFilter(
+      collectionName: collectionName,
+      collectionReference: collectionReference,
+    );
+
     Query retorno = filter.getQueryWhere(this);
 
     return retorno;
   }
 
-  Future<QuerySnapshot> getSnapshot(String collectionName) async {
-    QueryFilter filter = QueryFilter(collectionName);
+  Future<QuerySnapshot> getSnapshot({
+    String? collectionName,
+    CollectionReference? collectionReference,
+  }) async {
+    if (collectionName == null && collectionReference == null) {
+      throw ArgumentError(
+        'Either collectionName or collectionReference must be provided.',
+      );
+    }
+
+    QueryFilter filter = QueryFilter(
+      collectionName: collectionName,
+      collectionReference: collectionReference,
+    );
+
     QuerySnapshot retorno = await filter.getQuerySnapshot(this);
 
     return retorno;
@@ -62,7 +96,8 @@ class SearchCriterio extends Equatable {
       compare = CompareEnum.isEqualTo;
     }
 
-    if ((value == null || value.toString() == '') && compare != CompareEnum.isNotEqualTo) {
+    if ((value == null || value.toString() == '') &&
+        compare != CompareEnum.isNotEqualTo) {
       return;
     }
 

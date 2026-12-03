@@ -5,8 +5,21 @@ import 'search_criterio.dart';
 class QueryFilter {
   late CollectionReference _collection;
 
-  QueryFilter(String collectionName) {
-    _collection = FirebaseFirestore.instance.collection(collectionName);
+  QueryFilter({
+    String? collectionName,
+    CollectionReference? collectionReference,
+  }) {
+    if (collectionName == null && collectionReference == null) {
+      throw ArgumentError(
+        'Either collectionName or collectionReference must be provided.',
+      );
+    }
+
+    if (collectionReference != null) {
+      _collection = collectionReference;
+    } else {
+      _collection = FirebaseFirestore.instance.collection(collectionName!);
+    }
   }
 
   Future<QuerySnapshot> getQuerySnapshot(
